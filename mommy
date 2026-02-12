@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MU Nexus</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+body{height:100vh;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff}
+canvas{position:fixed;inset:0;z-index:0}
+.logo{position:absolute;top:20px;left:30px;font-weight:600;letter-spacing:1px}
+.card{position:relative;z-index:1;width:340px;padding:40px;border-radius:20px;background:rgba(255,255,255,.06);backdrop-filter:blur(20px);box-shadow:0 30px 60px rgba(255,255,255,.05);transition:transform .15s ease}
+.card h2{text-align:center;margin-bottom:25px}
+input{width:100%;padding:12px;margin-bottom:15px;border:0;border-radius:10px;outline:0;background:#fff;color:#000}
+button{width:100%;padding:12px;border:0;border-radius:50px;background:#fff;color:#000;font-weight:600;cursor:pointer;transition:.15s}
+button:hover{transform:scale(1.05);box-shadow:0 0 20px rgba(255,255,255,.6)}
+</style>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+
+<div class="logo">MU Nexus</div>
+
+<div class="card" id="card">
+<h2>Login</h2>
+<input type="email" placeholder="College Mail ID">
+<input type="password" placeholder="Password">
+<button>Login</button>
+</div>
+
+<script>
+const canvas=document.getElementById("c");
+const ctx=canvas.getContext("2d");
+let w,h,particles=[],count;
+
+function resize(){
+w=window.innerWidth;
+h=window.innerHeight;
+canvas.width=w;
+canvas.height=h;
+count=Math.min(60,Math.floor(w/25));
+init();
+}
+
+function init(){
+particles=[];
+for(let i=0;i<count;i++){
+particles.push({
+x:Math.random()*w,
+y:Math.random()*h,
+vx:(Math.random()-.5)*0.6,
+vy:(Math.random()-.5)*0.6
+});
+}
+}
+
+function animate(){
+ctx.clearRect(0,0,w,h);
+for(let i=0;i<count;i++){
+let p=particles[i];
+p.x+=p.vx;
+p.y+=p.vy;
+if(p.x<0||p.x>w)p.vx*=-1;
+if(p.y<0||p.y>h)p.vy*=-1;
+
+ctx.beginPath();
+ctx.arc(p.x,p.y,2,0,Math.PI*2);
+ctx.fillStyle="#fff";
+ctx.fill();
+
+for(let j=i+1;j<count;j++){
+let q=particles[j];
+let dx=p.x-q.x;
+let dy=p.y-q.y;
+let dist=dx*dx+dy*dy;
+if(dist<12000){
+ctx.strokeStyle="rgba(255,255,255,"+(1-dist/12000)+")";
+ctx.lineWidth=.4;
+ctx.beginPath();
+ctx.moveTo(p.x,p.y);
+ctx.lineTo(q.x,q.y);
+ctx.stroke();
+}
+}
+}
+requestAnimationFrame(animate);
+}
+
+resize();
+animate();
+window.addEventListener("resize",resize);
+
+const card=document.getElementById("card");
+window.addEventListener("mousemove",e=>{
+let rx=(e.clientX/w-.5)*15;
+let ry=(e.clientY/h-.5)*15;
+card.style.transform=`rotateY(${rx}deg) rotateX(${-ry}deg)`;
+});
+window.addEventListener("mouseleave",()=>card.style.transform="rotateY(0) rotateX(0)");
+</script>
+
+</body>
+</html>
